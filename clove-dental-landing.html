@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Clove Dental – Smile Confidently</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal: #0A6E6E;
+    --teal-light: #0D8C8C;
+    --teal-pale: #E6F5F5;
+    --teal-mid: #B2DDDD;
+    --orange: #F26522;
+    --orange-light: #FFF3EC;
+    --cream: #FDF8F3;
+    --white: #FFFFFF;
+    --dark: #1A2A2A;
+    --dark-mid: #2E4040;
+    --gray: #6B7B7B;
+    --gray-light: #F0F4F4;
+    --nav-h: 72px;
+    --radius: 16px;
+    --radius-lg: 24px;
+    --font-display: 'DM Serif Display', serif;
+    --font-body: 'Nunito', sans-serif;
+    --shadow: 0 4px 24px rgba(10,110,110,0.10);
+    --shadow-card: 0 8px 40px rgba(10,110,110,0.12);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-body); color: var(--dark); background: var(--white); overflow-x: hidden; }
+  img { max-width: 100%; display: block; }
+  button { font-family: var(--font-body); cursor: pointer; border: none; }
+  a { text-decoration: none; color: inherit; }
+  ul { list-style: none; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--gray-light); }
+  ::-webkit-scrollbar-thumb { background: var(--teal-mid); border-radius: 4px; }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    height: var(--nav-h);
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(10,110,110,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%;
+    transition: box-shadow 0.3s;
+  }
+  .nav.scrolled { box-shadow: var(--shadow); }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--teal); display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo-icon svg { width: 22px; height: 22px; fill: white; }
+  .nav-logo-text { font-family: var(--font-display); font-size: 22px; color: var(--teal); letter-spacing: -0.3px; }
+  .nav-links { display: flex; align-items: center; gap: 32px; }
+  .nav-links a { font-size: 15px; font-weight: 600; color: var(--dark-mid); transition: color 0.2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-cta {
+    background: var(--teal); color: white;
+    padding: 10px 22px; border-radius: 50px;
+    font-size: 14px; font-weight: 700;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nav-cta:hover { background: var(--teal-light); transform: translateY(-1px); }
+  .nav-cta:active { transform: translateY(0); }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px;
+    background: none; border: none; cursor: pointer; padding: 6px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--teal); border-radius: 2px;
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .mobile-menu {
+    display: none; position: fixed; top: var(--nav-h); left: 0; right: 0;
+    background: white; z-index: 999; padding: 1.5rem 5%;
+    border-bottom: 1px solid var(--teal-pale);
+    flex-direction: column; gap: 1rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    transform: translateY(-10px); opacity: 0;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+  .mobile-menu.open { display: flex; transform: translateY(0); opacity: 1; }
+  .mobile-menu a { font-size: 16px; font-weight: 600; color: var(--dark-mid); padding: 8px 0; border-bottom: 1px solid var(--gray-light); }
+  .mobile-menu .nav-cta { text-align: center; margin-top: 4px; display: inline-block; color: white; }
+
+  /* ── HERO ── */
+  .hero {
+    padding-top: calc(var(--nav-h) + 60px);
+    padding-bottom: 80px;
+    background: linear-gradient(160deg, var(--cream) 55%, var(--teal-pale) 100%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 480px; height: 480px;
+    background: radial-gradient(circle, rgba(10,110,110,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-inner {
+    max-width: 1180px; margin: 0 auto; padding: 0 5%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--orange-light); color: var(--orange);
+    font-size: 13px; font-weight: 700; border-radius: 50px;
+    padding: 6px 16px; margin-bottom: 20px;
+  }
+  .hero-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4.5vw, 58px);
+    color: var(--dark); line-height: 1.15;
+    margin-bottom: 20px;
+  }
+  .hero h1 em { font-style: italic; color: var(--teal); }
+  .hero p {
+    font-size: 17px; line-height: 1.7; color: var(--gray);
+    margin-bottom: 36px; max-width: 480px;
+  }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .btn-primary {
+    background: var(--teal); color: white;
+    padding: 14px 30px; border-radius: 50px;
+    font-size: 15px; font-weight: 700;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(10,110,110,0.25);
+  }
+  .btn-primary:hover { background: var(--teal-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(10,110,110,0.3); }
+  .btn-secondary {
+    background: transparent; color: var(--teal);
+    padding: 13px 28px; border-radius: 50px;
+    font-size: 15px; font-weight: 700;
+    border: 2px solid var(--teal);
+    transition: background 0.2s, transform 0.15s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { background: var(--teal-pale); transform: translateY(-2px); }
+  .hero-stats {
+    display: flex; gap: 28px; margin-top: 40px; flex-wrap: wrap;
+  }
+  .stat { display: flex; flex-direction: column; }
+  .stat-num { font-family: var(--font-display); font-size: 30px; color: var(--teal); }
+  .stat-label { font-size: 13px; color: var(--gray); font-weight: 600; }
+
+  /* Hero visual */
+  .hero-visual { position: relative; }
+  .hero-img-wrap {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 4/5;
+    background: linear-gradient(135deg, var(--teal-pale) 0%, var(--teal-mid) 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: 40px;
+  }
+  .hero-img-placeholder svg { width: 90px; height: 90px; fill: white; opacity: 0.6; }
+  .hero-img-placeholder p { color: rgba(255,255,255,0.7); font-size: 14px; text-align: center; }
+  .hero-card-float {
+    position: absolute; background: white;
+    border-radius: var(--radius); padding: 14px 18px;
+    box-shadow: var(--shadow-card);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-card-float.card-top { top: -20px; left: -30px; }
+  .hero-card-float.card-bottom { bottom: 30px; right: -30px; }
+  .float-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .float-icon.green { background: #E8F7EF; }
+  .float-icon.orange { background: var(--orange-light); }
+  .float-icon svg { width: 20px; height: 20px; }
+  .float-text p { font-size: 13px; font-weight: 700; color: var(--dark); margin: 0; }
+  .float-text span { font-size: 12px; color: var(--gray); }
+
+  /* ── WAVE ── */
+  .wave-divider svg { display: block; width: 100%; }
+
+  /* ── SERVICES ── */
+  .section { padding: 80px 5%; }
+  .section-inner { max-width: 1180px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block;
+    font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--teal);
+    background: var(--teal-pale); padding: 6px 16px;
+    border-radius: 50px; margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(28px, 3.5vw, 44px);
+    color: var(--dark); line-height: 1.2; margin-bottom: 12px;
+  }
+  .section-title em { font-style: italic; color: var(--teal); }
+  .section-subtitle { font-size: 16px; color: var(--gray); max-width: 560px; line-height: 1.7; margin-bottom: 48px; }
+  .section-header-row { display: flex; gap: 40px; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; }
+  .section-header-row .section-subtitle { margin-bottom: 0; }
+
+  .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .service-card {
+    background: var(--white); border-radius: var(--radius);
+    border: 1.5px solid var(--teal-pale);
+    padding: 28px 24px;
+    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--teal-pale) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .service-card:hover { border-color: var(--teal-mid); box-shadow: var(--shadow-card); transform: translateY(-4px); }
+  .service-card:hover::after { opacity: 1; }
+  .service-icon {
+    width: 54px; height: 54px; border-radius: 14px;
+    background: var(--teal-pale);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px; position: relative; z-index: 1;
+    transition: background 0.25s;
+  }
+  .service-card:hover .service-icon { background: var(--teal); }
+  .service-icon svg { width: 26px; height: 26px; fill: var(--teal); transition: fill 0.25s; }
+  .service-card:hover .service-icon svg { fill: white; }
+  .service-name { font-size: 17px; font-weight: 700; color: var(--dark); margin-bottom: 8px; position: relative; z-index: 1; }
+  .service-desc { font-size: 14px; color: var(--gray); line-height: 1.6; position: relative; z-index: 1; }
+  .service-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--teal);
+    position: relative; z-index: 1;
+  }
+
+  /* ── WHY US ── */
+  .why-section { background: var(--teal); padding: 80px 5%; }
+  .why-inner { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .why-section .section-tag { background: rgba(255,255,255,0.15); color: white; }
+  .why-section .section-title { color: white; }
+  .why-section .section-subtitle { color: rgba(255,255,255,0.75); }
+  .why-list { display: flex; flex-direction: column; gap: 20px; }
+  .why-item { display: flex; gap: 16px; align-items: flex-start; }
+  .why-check {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .why-check svg { width: 16px; height: 16px; fill: white; }
+  .why-item-text h4 { font-size: 15px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .why-item-text p { font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.6; }
+  .why-visual {
+    border-radius: var(--radius-lg); overflow: hidden;
+    background: rgba(255,255,255,0.1);
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .why-visual-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px; width: 100%;
+  }
+  .why-mini-card {
+    background: rgba(255,255,255,0.12);
+    border-radius: 12px; padding: 18px; text-align: center;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: background 0.25s;
+  }
+  .why-mini-card:hover { background: rgba(255,255,255,0.2); }
+  .why-mini-num { font-family: var(--font-display); font-size: 28px; color: white; }
+  .why-mini-label { font-size: 12px; color: rgba(255,255,255,0.65); font-weight: 600; margin-top: 4px; }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials-section { background: var(--cream); }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .testimonial-card {
+    background: white; border-radius: var(--radius); padding: 28px;
+    border: 1.5px solid var(--teal-pale);
+    position: relative;
+  }
+  .testimonial-card::before {
+    content: '"'; font-family: var(--font-display);
+    position: absolute; top: 16px; right: 22px;
+    font-size: 72px; color: var(--teal-pale); line-height: 1;
+  }
+  .stars { display: flex; gap: 3px; margin-bottom: 14px; }
+  .star { color: #F5A623; font-size: 15px; }
+  .testimonial-text { font-size: 15px; color: var(--dark-mid); line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+  .testimonial-author { display: flex; align-items: center; gap: 12px; }
+  .author-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--teal); display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 18px; color: white;
+    flex-shrink: 0;
+  }
+  .author-name { font-size: 14px; font-weight: 700; color: var(--dark); }
+  .author-location { font-size: 12px; color: var(--gray); }
+
+  /* ── BOOKING ── */
+  .booking-section { background: var(--white); }
+  .booking-inner { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .booking-form {
+    background: var(--white); border-radius: var(--radius-lg);
+    border: 1.5px solid var(--teal-pale); padding: 40px;
+    box-shadow: var(--shadow-card);
+  }
+  .form-title { font-family: var(--font-display); font-size: 28px; color: var(--dark); margin-bottom: 8px; }
+  .form-subtitle { font-size: 14px; color: var(--gray); margin-bottom: 28px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--dark-mid); margin-bottom: 7px; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 12px 16px;
+    border: 1.5px solid var(--teal-pale); border-radius: 10px;
+    font-family: var(--font-body); font-size: 14px; color: var(--dark);
+    background: var(--gray-light);
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--teal); box-shadow: 0 0 0 3px rgba(10,110,110,0.10);
+    background: white;
+  }
+  .form-submit {
+    width: 100%; padding: 15px;
+    background: var(--teal); color: white;
+    border-radius: 10px; font-size: 16px; font-weight: 700;
+    transition: background 0.2s, transform 0.15s;
+    margin-top: 8px;
+  }
+  .form-submit:hover { background: var(--teal-light); transform: translateY(-1px); }
+  .booking-info h2 { font-family: var(--font-display); font-size: clamp(26px, 3vw, 38px); color: var(--dark); margin-bottom: 16px; }
+  .booking-info h2 em { font-style: italic; color: var(--teal); }
+  .booking-info p { font-size: 16px; color: var(--gray); line-height: 1.7; margin-bottom: 32px; }
+  .info-cards { display: flex; flex-direction: column; gap: 16px; }
+  .info-card { display: flex; gap: 14px; align-items: flex-start; }
+  .info-card-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--teal-pale); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .info-card-icon svg { width: 20px; height: 20px; fill: var(--teal); }
+  .info-card-text h4 { font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+  .info-card-text p { font-size: 13px; color: var(--gray); line-height: 1.5; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark); padding: 60px 5% 30px;
+    color: rgba(255,255,255,0.7);
+  }
+  .footer-grid {
+    max-width: 1180px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+    margin-bottom: 48px;
+  }
+  .footer-brand-name { font-family: var(--font-display); font-size: 24px; color: white; margin: 12px 0 14px; }
+  .footer-brand-desc { font-size: 14px; line-height: 1.7; max-width: 280px; }
+  .footer-social { display: flex; gap: 10px; margin-top: 20px; }
+  .social-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(255,255,255,0.1); display: flex;
+    align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .social-btn:hover { background: var(--teal); }
+  .social-btn svg { width: 16px; height: 16px; fill: white; }
+  .footer-col h4 { font-size: 14px; font-weight: 700; color: white; margin-bottom: 18px; text-transform: uppercase; letter-spacing: 1px; }
+  .footer-col ul { display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul li a { font-size: 14px; color: rgba(255,255,255,0.6); transition: color 0.2s; }
+  .footer-col ul li a:hover { color: var(--teal-mid); }
+  .footer-bottom {
+    max-width: 1180px; margin: 0 auto;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; flex-wrap: wrap; gap: 12px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.6s ease both; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+    .hero-visual { order: -1; max-width: 400px; margin: 0 auto; }
+    .why-inner { grid-template-columns: 1fr; gap: 40px; }
+    .why-visual { display: none; }
+    .booking-inner { grid-template-columns: 1fr; gap: 40px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .section-header-row { flex-direction: column; align-items: flex-start; }
+    .hero-card-float.card-top { top: -10px; left: -10px; }
+    .hero-card-float.card-bottom { bottom: 10px; right: -10px; }
+  }
+  @media (max-width: 600px) {
+    .section { padding: 60px 5%; }
+    .hero { padding-top: calc(var(--nav-h) + 40px); padding-bottom: 60px; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 20px; }
+    .booking-form { padding: 24px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+/* ── SVG ICONS ── */
+const ToothIcon = () => (
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 2C9.5 2 7.5 3.2 6.3 5.1 5.1 5 4 5.8 3.5 7c-.6 1.3-.3 2.7.5 3.7L5 22h2.5l1-5h7l1 5H19l1-11.3c.8-1 1.1-2.4.5-3.7-.5-1.2-1.6-2-2.8-2.1C16.5 3.2 14.5 2 12 2z"/>
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+);
+
+const SERVICES = [
+  { icon: "🦷", name: "Teeth Cleaning", desc: "Professional scaling and polishing for a brighter, healthier smile every visit.", svg: <path d="M12 2C9.5 2 7.5 3.2 6.3 5.1 5.1 5 4 5.8 3.5 7c-.6 1.3-.3 2.7.5 3.7L5 22h2.5l1-5h7l1 5H19l1-11.3c.8-1 1.1-2.4.5-3.7-.5-1.2-1.6-2-2.8-2.1C16.5 3.2 14.5 2 12 2z"/> },
+  { icon: "✨", name: "Teeth Whitening", desc: "Advanced whitening treatments for a radiant smile you can be proud of.", svg: <path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z"/> },
+  { icon: "🔲", name: "Dental Implants", desc: "Permanent tooth replacement solutions that look and feel completely natural.", svg: <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/> },
+  { icon: "📋", name: "Braces & Aligners", desc: "Invisible aligners and traditional braces to perfect your smile comfortably.", svg: <path d="M4 6h16M4 10h16M4 14h16M4 18h16"/> },
+  { icon: "🩺", name: "Root Canal", desc: "Pain-free root canal therapy to save your natural teeth from extraction.", svg: <path d="M12 22V12M12 12C12 7 7 4 4 7M12 12C12 7 17 4 20 7"/> },
+  { icon: "👶", name: "Paediatric Dental", desc: "Gentle, child-friendly dental care that makes kids love visiting the dentist.", svg: <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/> },
+];
+
+const TESTIMONIALS = [
+  { text: "Clove Dental completely transformed my smile. The team is so professional and gentle. I went from being terrified of dentists to actually looking forward to my check-ups!", name: "Priya Sharma", location: "Hyderabad", initial: "P", rating: 5 },
+  { text: "My root canal was completely pain-free! I couldn't believe it. The state-of-the-art equipment and the caring staff made all the difference. Highly recommend!", name: "Rahul Mehta", location: "Bangalore", initial: "R", rating: 5 },
+  { text: "Got my aligners from Clove Dental and I'm absolutely thrilled with the results. The entire process was smooth and the staff kept me updated at every step.", name: "Ananya K.", location: "Mumbai", initial: "A", rating: 5 },
+];
+
+/* ── COMPONENTS ── */
+const Stars = ({ count }) => (
+  <div className="stars">
+    {Array.from({ length: count }).map((_, i) => <span key={i} className="star">★</span>)}
+  </div>
+);
+
+const ServiceIcon = ({ type }) => {
+  const icons = {
+    cleaning: <path d="M12 2C9.5 2 7.5 3.2 6.3 5.1 5.1 5 4 5.8 3.5 7c-.6 1.3-.3 2.7.5 3.7L5 22h2.5l1-5h7l1 5H19l1-11.3c.8-1 1.1-2.4.5-3.7-.5-1.2-1.6-2-2.8-2.1C16.5 3.2 14.5 2 12 2z"/>,
+    whitening: <path d="M9.5 14.5c.3 1.5 1.3 2.5 2.5 2.5s2.2-1 2.5-2.5M8 11h.01M16 11h.01M12 2C9.5 2 7 3.5 6.5 5.5 5.5 5.5 4 6 3.5 7.5c-.5 1.5.5 3 1.5 4L6 21h12l1-9.5c1-1 2-2.5 1.5-4C20 6 18.5 5.5 17.5 5.5 17 3.5 14.5 2 12 2z"/>,
+    implant: <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>,
+    braces: <path d="M5 8c0-1.7 1.3-3 3-3h8c1.7 0 3 1.3 3 3v8c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V8zm4 4h6M9 10v4M12 10v4M15 10v4"/>,
+    root: <path d="M12 2c-2 0-4 1.5-4 4v6l-2 10h12l-2-10V6c0-2.5-2-4-4-4z"/>,
+    paeds: <path d="M12 2a5 5 0 1 0 0 10A5 5 0 0 0 12 2zm-7 20a7 7 0 0 1 14 0"/>,
+  };
+  const keys = ['cleaning','whitening','implant','braces','root','paeds'];
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" xmlns="http://www.w3.org/2000/svg">
+      {icons[keys[type]] || icons.cleaning}
+    </svg>
+  );
+};
+
+/* ── NAV ── */
+function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const links = ['Services', 'About', 'Clinics', 'Blog'];
+
+  return (
+    <>
+      <nav className={`nav${scrolled ? ' scrolled' : ''}`}>
+        <div className="nav-logo">
+          <div className="nav-logo-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C9.5 2 7.5 3.2 6.3 5.1 5.1 5 4 5.8 3.5 7c-.6 1.3-.3 2.7.5 3.7L5 22h2.5l1-5h7l1 5H19l1-11.3c.8-1 1.1-2.4.5-3.7-.5-1.2-1.6-2-2.8-2.1C16.5 3.2 14.5 2 12 2z"/>
+            </svg>
+          </div>
+          <span className="nav-logo-text">Clove Dental</span>
+        </div>
+        <div className="nav-links">
+          {links.map(l => <a key={l} href={`#${l.toLowerCase()}`}>{l}</a>)}
+          <a href="#book" className="nav-cta">Book Appointment</a>
+        </div>
+        <button
+          className={`hamburger${menuOpen ? ' open' : ''}`}
+          onClick={() => setMenuOpen(o => !o)}
+          aria-label="Toggle menu"
+        >
+          <span /><span /><span />
+        </button>
+      </nav>
+      <div className={`mobile-menu${menuOpen ? ' open' : ''}`}>
+        {links.map(l => (
+          <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{l}</a>
+        ))}
+        <a href="#book" className="nav-cta" onClick={() => setMenuOpen(false)}>Book Appointment</a>
+      </div>
+    </>
+  );
+}
+
+/* ── HERO ── */
+function Hero() {
+  return (
+    <section className="hero" id="home">
+      <div className="hero-inner">
+        <div>
+          <div className="hero-badge fade-up">
+            <span className="hero-badge-dot" />
+            India's Most Trusted Dental Chain
+          </div>
+          <h1 className="fade-up delay-1">
+            Your Smile,<br/>
+            <em>Our Passion.</em><br/>
+            Your Health.
+          </h1>
+          <p className="fade-up delay-2">
+            Experience world-class dental care at Clove Dental — where cutting-edge technology meets compassionate treatment, giving you a smile you'll love to share.
+          </p>
+          <div className="hero-actions fade-up delay-3">
+            <a href="#book" className="btn-primary">Book Free Consultation</a>
+            <a href="#services" className="btn-secondary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <circle cx="12" cy="12" r="10"/><path d="M10 8l4 4-4 4"/>
+              </svg>
+              Our Services
+            </a>
+          </div>
+          <div className="hero-stats fade-up delay-4">
+            {[['500+','Clinics Pan India'],['2M+','Smiles Transformed'],['98%','Patient Satisfaction'],['15+','Years of Care']].map(([n,l])=>(
+              <div className="stat" key={l}>
+                <span className="stat-num">{n}</span>
+                <span className="stat-label">{l}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="hero-visual fade-up delay-2">
+          <div className="hero-img-wrap">
+            <div className="hero-img-placeholder">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C9.5 2 7.5 3.2 6.3 5.1 5.1 5 4 5.8 3.5 7c-.6 1.3-.3 2.7.5 3.7L5 22h2.5l1-5h7l1 5H19l1-11.3c.8-1 1.1-2.4.5-3.7-.5-1.2-1.6-2-2.8-2.1C16.5 3.2 14.5 2 12 2z"/>
+              </svg>
+              <p>Add your hero dental image here</p>
+            </div>
+          </div>
+          <div className="hero-card-float card-top">
+            <div className="float-icon green">
+              <svg viewBox="0 0 24 24" fill="#22C55E"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 14l-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 9z"/></svg>
+            </div>
+            <div className="float-text">
+              <p>Pain-Free Treatment</p>
+              <span>Advanced anesthesia</span>
+            </div>
+          </div>
+          <div className="hero-card-float card-bottom">
+            <div className="float-icon orange">
+              <svg viewBox="0 0 24 24" fill="#F26522"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+            </div>
+            <div className="float-text">
+              <p>4.9 / 5 Rating</p>
+              <span>200K+ reviews</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── SERVICES ── */
+function Services() {
+  const services = [
+    { type: 0, name: "Teeth Cleaning", desc: "Professional scaling and polishing for a brighter, healthier smile." },
+    { type: 1, name: "Teeth Whitening", desc: "Advanced whitening for a radiant, confident smile." },
+    { type: 2, name: "Dental Implants", desc: "Permanent tooth replacement that looks and feels completely natural." },
+    { type: 3, name: "Braces & Aligners", desc: "Invisible aligners and braces to perfect your smile comfortably." },
+    { type: 4, name: "Root Canal", desc: "Pain-free therapy to save your natural teeth from extraction." },
+    { type: 5, name: "Paediatric Dental", desc: "Gentle, child-friendly dental care kids actually enjoy." },
+  ];
+  return (
+    <section className="section" id="services">
+      <div className="section-inner">
+        <div className="section-header-row">
+          <div>
+            <span className="section-tag">Our Services</span>
+            <h2 className="section-title">Complete Dental Care<br/><em>Under One Roof</em></h2>
+            <p className="section-subtitle">
+              From routine cleanings to complex restorations, our expert team delivers comprehensive dental solutions tailored to your needs.
+            </p>
+          </div>
+          <a href="#book" className="btn-primary" style={{whiteSpace:'nowrap',flexShrink:0}}>View All Services</a>
+        </div>
+        <div className="services-grid">
+          {services.map((s, i) => (
+            <div className="service-card" key={i}>
+              <div className="service-icon">
+                <ServiceIcon type={s.type} />
+              </div>
+              <div className="service-name">{s.name}</div>
+              <div className="service-desc">{s.desc}</div>
+              <a href="#book" className="service-link">
+                Book Now
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── WHY US ── */
+function WhyUs() {
+  const reasons = [
+    { title: "500+ Clinics Nationwide", desc: "With clinics in 200+ cities, premium dental care is always just around the corner." },
+    { title: "Expert Dentists", desc: "BDS/MDS qualified specialists with years of hands-on experience." },
+    { title: "State-of-the-Art Technology", desc: "Digital X-rays, 3D scans, and laser dentistry for precise, comfortable care." },
+    { title: "Transparent Pricing", desc: "No hidden charges. Clear treatment plans with EMI options available." },
+  ];
+  const stats = [['500+','Clinics'],['2M+','Patients'],['15+','Years'],['98%','Satisfaction']];
+  return (
+    <section className="why-section" id="about">
+      <div className="why-inner">
+        <div>
+          <span className="section-tag">Why Clove Dental</span>
+          <h2 className="section-title">Dental Care You Can <em style={{color:'#B2DDDD'}}>Trust</em></h2>
+          <p className="section-subtitle">
+            We combine clinical excellence with compassionate care, making every visit comfortable and effective.
+          </p>
+          <div className="why-list">
+            {reasons.map((r, i) => (
+              <div className="why-item" key={i}>
+                <div className="why-check"><CheckIcon /></div>
+                <div className="why-item-text">
+                  <h4>{r.title}</h4>
+                  <p>{r.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="why-visual">
+          <div className="why-visual-grid">
+            {stats.map(([n, l]) => (
+              <div className="why-mini-card" key={l}>
+                <div className="why-mini-num">{n}</div>
+                <div className="why-mini-label">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── TESTIMONIALS ── */
+function Testimonials() {
+  return (
+    <section className="section testimonials-section">
+      <div className="section-inner">
+        <div style={{textAlign:'center',marginBottom:'16px'}}>
+          <span className="section-tag">Patient Stories</span>
+          <h2 className="section-title" style={{margin:'0 auto'}}>What Our Patients <em>Say</em></h2>
+          <p className="section-subtitle" style={{margin:'12px auto 48px',textAlign:'center'}}>
+            Over 2 million smiles transformed — here's what our patients love about Clove Dental.
+          </p>
+        </div>
+        <div className="testimonials-grid">
+          {TESTIMONIALS.map((t, i) => (
+            <div className="testimonial-card" key={i}>
+              <Stars count={t.rating} />
+              <p className="testimonial-text">"{t.text}"</p>
+              <div className="testimonial-author">
+                <div className="author-avatar">{t.initial}</div>
+                <div>
+                  <div className="author-name">{t.name}</div>
+                  <div className="author-location">{t.location}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── BOOKING ── */
+function Booking() {
+  const [form, setForm] = useState({ name:'', phone:'', service:'', date:'', time:'' });
+  const [submitted, setSubmitted] = useState(false);
+  const update = k => e => setForm(f => ({...f, [k]: e.target.value}));
+  const handleSubmit = () => {
+    if (form.name && form.phone) setSubmitted(true);
+  };
+
+  return (
+    <section className="section booking-section" id="book">
+      <div className="booking-inner">
+        <div className="booking-info">
+          <span className="section-tag">Book Appointment</span>
+          <h2>Schedule Your Visit <em>Today</em></h2>
+          <p>
+            Getting started is easy. Fill out the form and our team will confirm your appointment within minutes. First consultation is completely free!
+          </p>
+          <div className="info-cards">
+            {[
+              { title: 'Free First Consultation', desc: 'Your initial visit and assessment is on us, no strings attached.' },
+              { title: 'Flexible Timings', desc: 'Open 7 days a week, 9 AM to 9 PM. Evening slots available.' },
+              { title: 'Easy EMI Options', desc: 'Affordable dental care with 0% EMI on treatments above ₹5,000.' },
+            ].map((c, i) => (
+              <div className="info-card" key={i}>
+                <div className="info-card-icon">
+                  <svg viewBox="0 0 24 24"><path d={[
+                    "M9 12l2 2 4-4M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z",
+                    "M8 7v4l3 3M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z",
+                    "M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 5v5l4 2"
+                  ][i]}/></svg>
+                </div>
+                <div className="info-card-text">
+                  <h4>{c.title}</h4>
+                  <p>{c.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="booking-form">
+          {submitted ? (
+            <div style={{textAlign:'center', padding:'40px 0'}}>
+              <div style={{width:64,height:64,borderRadius:'50%',background:'var(--teal-pale)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px'}}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" strokeWidth="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <h3 style={{fontFamily:'var(--font-display)',fontSize:24,color:'var(--dark)',marginBottom:8}}>Appointment Requested!</h3>
+              <p style={{color:'var(--gray)',fontSize:15,lineHeight:1.6}}>Our team will call you within 30 minutes to confirm your booking. Thank you, {form.name}!</p>
+              <button className="btn-primary" style={{marginTop:24}} onClick={()=>setSubmitted(false)}>Book Another</button>
+            </div>
+          ) : (
+            <>
+              <div className="form-title">Book Your Visit</div>
+              <div className="form-subtitle">Fill in your details and we'll confirm shortly.</div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Full Name</label>
+                  <input type="text" placeholder="Priya Sharma" value={form.name} onChange={update('name')} />
+                </div>
+                <div className="form-group">
+                  <label>Phone Number</label>
+                  <input type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={update('phone')} />
+                </div>
+              </div>
+              <div className="form-group">
+                <label>Select Service</label>
+                <select value={form.service} onChange={update('service')}>
+                  <option value="">Choose a treatment...</option>
+                  <option>Teeth Cleaning</option>
+                  <option>Teeth Whitening</option>
+                  <option>Dental Implants</option>
+                  <option>Braces & Aligners</option>
+                  <option>Root Canal</option>
+                  <option>Paediatric Dental</option>
+                  <option>General Consultation</option>
+                </select>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Preferred Date</label>
+                  <input type="date" value={form.date} onChange={update('date')} min={new Date().toISOString().split('T')[0]} />
+                </div>
+                <div className="form-group">
+                  <label>Preferred Time</label>
+                  <select value={form.time} onChange={update('time')}>
+                    <option value="">Select time</option>
+                    {['9:00 AM','10:00 AM','11:00 AM','12:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM','7:00 PM'].map(t=><option key={t}>{t}</option>)}
+                  </select>
+                </div>
+              </div>
+              <button className="form-submit" onClick={handleSubmit}>
+                Confirm Free Appointment →
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── FOOTER ── */
+function Footer() {
+  return (
+    <footer>
+      <div className="footer-grid">
+        <div>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <div style={{width:34,height:34,borderRadius:8,background:'var(--teal)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2C9.5 2 7.5 3.2 6.3 5.1 5.1 5 4 5.8 3.5 7c-.6 1.3-.3 2.7.5 3.7L5 22h2.5l1-5h7l1 5H19l1-11.3c.8-1 1.1-2.4.5-3.7-.5-1.2-1.6-2-2.8-2.1C16.5 3.2 14.5 2 12 2z"/></svg>
+            </div>
+            <span className="footer-brand-name">Clove Dental</span>
+          </div>
+          <p className="footer-brand-desc">
+            India's largest dental chain with 500+ clinics across 200+ cities. Delivering smiles since 2009.
+          </p>
+          <div className="footer-social">
+            {['facebook','twitter','instagram','youtube'].map(n => (
+              <a key={n} className="social-btn" href="#" aria-label={n}>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+              </a>
+            ))}
+          </div>
+        </div>
+        {[
+          { title: 'Services', links: ['Teeth Cleaning','Whitening','Implants','Braces','Root Canal','Paediatric'] },
+          { title: 'Company', links: ['About Us','Careers','Press','Blog','Contact'] },
+          { title: 'Support', links: ['Find a Clinic','Book Appointment','Patient Portal','Insurance','FAQs'] },
+        ].map(col => (
+          <div className="footer-col" key={col.title}>
+            <h4>{col.title}</h4>
+            <ul>{col.links.map(l => <li key={l}><a href="#">{l}</a></li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div className="footer-bottom">
+        <span>© 2025 Clove Dental. All rights reserved.</span>
+        <span>Privacy Policy · Terms of Service · Cookie Policy</span>
+      </div>
+    </footer>
+  );
+}
+
+/* ── APP ── */
+function App() {
+  return (
+    <>
+      <Nav />
+      <main>
+        <Hero />
+        <Services />
+        <WhyUs />
+        <Testimonials />
+        <Booking />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
